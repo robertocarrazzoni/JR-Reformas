@@ -28,6 +28,20 @@ export interface AppointmentCustomerDTO {
   role?: string;
 }
 
+export interface AppointmentBriefingDTO {
+  id: string;
+  appointmentId: string;
+  summary: string;
+  likelyServices: string[];
+  attentionPoints: string[];
+  clientQuestions: string[];
+  visitChecklist: string[];
+  model: string;
+  promptVersion: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface AppointmentDTO {
   id: string;
   customerId: string;
@@ -41,6 +55,8 @@ export interface AppointmentDTO {
   updatedAt: string;
   customer: AppointmentCustomerDTO;
   slot: SlotDTO;
+  /** Presente apenas para ADMIN e somente depois de gerado. */
+  briefing?: AppointmentBriefingDTO | null;
 }
 
 export interface AdminSlotDTO extends SlotDTO {
