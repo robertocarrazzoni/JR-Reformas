@@ -32,10 +32,12 @@ export function AppointmentsList({
   appointments,
   role,
   onCancelled,
+  onUpdated,
 }: {
   appointments: AppointmentDTO[];
   role: string;
   onCancelled?: () => void;
+  onUpdated?: () => void;
 }) {
   const [filter, setFilter] = useState<Filter>("upcoming");
 
@@ -125,6 +127,7 @@ export function AppointmentsList({
               appointment={appointment}
               role={role}
               onCancelled={onCancelled}
+              onUpdated={onUpdated}
             />
           ))
         )}

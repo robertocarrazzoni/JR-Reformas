@@ -48,6 +48,7 @@ export function AdminAppointments({
         appointments={visible}
         role={role}
         onCancelled={() => void reload()}
+        onUpdated={() => void reload()}
       />
 
       <nav
