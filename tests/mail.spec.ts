@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 
-const mockSend = jest.fn();
+type SendEmailResult =
+  | { data: { id: string }; error: null }
+  | {
+      data: null;
+      error: { name: string; message: string; statusCode: number };
+    };
+
+const mockSend = jest.fn<(...args: unknown[]) => Promise<SendEmailResult>>();
 
 type MailModule = typeof import("@/lib/mail");
 
