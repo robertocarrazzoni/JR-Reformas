@@ -17,8 +17,10 @@ export async function sendPasswordResetEmail(email: string, resetToken: string) 
     return;
   }
 
+  let result: Awaited<ReturnType<typeof resend.emails.send>>;
+
   try {
-    await resend.emails.send({
+    result = await resend.emails.send({
       from: process.env.EMAIL_FROM || "JR Reformas <onboarding@resend.dev>",
       to: email,
       subject: "Recuperação de Senha - JR Reformas",
@@ -34,6 +36,17 @@ export async function sendPasswordResetEmail(email: string, resetToken: string) 
     });
   } catch (error) {
     console.error("Erro ao enviar e-mail de recuperação:", error);
+    throw new Error("Falha ao enviar e-mail de recuperação de senha");
+  }
+
+  // O SDK do Resend não lança em erros de API: retorna `{ data, error }`.
+  // Sem checar `error`, domínio não verificado ou remetente inválido passariam
+  // como sucesso silencioso.
+  if (result.error) {
+    console.error(
+      "Resend recusou o envio do e-mail de recuperação:",
+      result.error,
+    );
     throw new Error("Falha ao enviar e-mail de recuperação de senha");
   }
 }

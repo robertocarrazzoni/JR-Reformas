@@ -168,6 +168,14 @@ usuário. Rodá-lo novamente mantém a senha atual e apenas garante
 Sem `RESEND_API_KEY` a recuperação de senha responde 200 (para não revelar se a
 conta existe), mas **não envia** o e-mail e registra um `console.error`.
 
+**Limitação do Resend sem domínio próprio:** o remetente padrão
+(`onboarding@resend.dev`) é o endereço de testes do Resend e só entrega para o
+e-mail dono da conta Resend. Para enviar recuperação de senha a clientes reais é
+preciso verificar um domínio próprio no Resend (registros DNS) e configurar
+`EMAIL_FROM` com esse domínio. Enquanto isso não é feito, a API do Resend recusa
+outros destinatários; o erro retornado pelo SDK é registrado no log do servidor
+e o envio falha explicitamente, sem afetar a resposta neutra da rota.
+
 ## Scripts
 
 | Script | O que faz |
@@ -247,6 +255,9 @@ Limitações conhecidas:
   (ver comentário no `schema.prisma`); recrie-o à mão após um `prisma db pull`.
 - Os horários não são gerados automaticamente: o admin precisa criar novos slots
   em `/admin/agenda` para manter o site com disponibilidade.
+- O envio de e-mails usa o Resend em modo de teste (`onboarding@resend.dev`) por
+  enquanto não há um domínio próprio verificado — ver a limitação descrita em
+  [Variáveis de ambiente](#variáveis-de-ambiente).
 
 ## Identidade visual
 
