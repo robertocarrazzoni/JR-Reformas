@@ -14,7 +14,9 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero bookingHref={bookingHref} />
+      <div className="-mt-20">
+        <Hero bookingHref={bookingHref} />
+      </div>
       <PillarsSection />
       <ServicesSection />
       <HowItWorksSection bookingHref={bookingHref} />

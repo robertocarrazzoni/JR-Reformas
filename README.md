@@ -1,25 +1,127 @@
-# JR Santana — site e painel de agendamentos
+# JR Santana — Site, Agendamento de Visitas e Painel Administrativo
 
-Aplicação fullstack em Next.js (App Router) para o site institucional da JR
-Santana, com cadastro de clientes, agendamento de visitas técnicas e painel
-administrativo.
+Aplicação fullstack completa para uma empresa de construções e reformas: site
+institucional, cadastro e login de clientes, agendamento de visitas técnicas e
+painel administrativo para gestão de horários e atendimentos.
+
+Projeto pensado de ponta a ponta — da experiência visual ao banco de dados,
+passando por autenticação, regras de negócio, testes de integração e deploy.
+
+[![Demo ao vivo](https://img.shields.io/badge/Demo-jr--reformas.vercel.app-C9A24B?style=for-the-badge&logo=vercel&logoColor=black)](https://jr-reformas.vercel.app/)
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Prisma_7-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+
+**Demo ao vivo:** https://jr-reformas.vercel.app/  
+*As imagens deste README foram capturadas de um ambiente local com dados
+fictícios de demonstração — nenhum dado real de produção é exibido.*
+
+---
+
+## Screenshots
+
+### Site institucional
+
+![Página inicial do site](docs/screenshots/01-home.png)
+
+| Serviços | Login e cadastro |
+| --- | --- |
+| ![Página de serviços](docs/screenshots/02-servicos.png) | ![Tela de login](docs/screenshots/04-login.png) |
+
+### Área do cliente
+
+| Visão geral | Agendar visita |
+| --- | --- |
+| ![Painel do cliente](docs/screenshots/05-conta-cliente.png) | ![Fluxo de agendamento](docs/screenshots/07-agendar.png) |
+
+![Meus agendamentos](docs/screenshots/06-meus-agendamentos.png)
+
+### Painel administrativo
+
+![Visão geral do admin](docs/screenshots/08-admin-visao-geral.png)
+
+| Gestão de agenda | Agendamentos |
+| --- | --- |
+| ![Agenda administrativa](docs/screenshots/09-admin-agenda.png) | ![Lista de agendamentos do admin](docs/screenshots/10-admin-agendamentos.png) |
+
+### Responsivo
+
+<img src="docs/screenshots/11-home-mobile.png" alt="Versão mobile da página inicial" width="320" />
+
+---
+
+## Sobre o projeto
+
+A JR Santana precisava de mais do que um site: queria organizar a demanda por
+visitas técnicas, evitar sobreposição de horários e oferecer autoatendimento
+aos clientes, sem perder o atendimento próximo da equipe.
+
+A aplicação cobre o fluxo completo:
+
+1. o visitante conhece os serviços e entra em contato;
+2. cria uma conta ou faz login como cliente;
+3. escolhe um horário livre e descreve a obra;
+4. acompanha e gerencia suas visitas;
+5. o administrador cria horários, bloqueia períodos e acompanha todos os
+   agendamentos.
+
+## Funcionalidades
+
+**Site e aquisição de clientes**
+- Home com proposta de valor, serviços, como funciona, galeria, depoimentos,
+  FAQ e chamada para WhatsApp.
+- Páginas de serviços e contato com formulário de orçamento direcionado ao
+  WhatsApp.
+- Layout responsivo, com identidade visual própria (grafite + dourado + creme).
+
+**Conta do cliente**
+- Cadastro, login, logout e edição de perfil.
+- Recuperação e alteração de senha com token de uso único.
+- Agendamento em três passos: data → detalhes da obra → confirmação.
+- Listagem de visitas futuras, passadas e canceladas.
+- Cancelamento com regra de antecedência de 24 horas.
+
+**Painel administrativo**
+- Dashboard com indicadores de visitas do dia, próximas visitas, horários
+  livres e cancelamentos.
+- Criação, bloqueio e exclusão de horários de atendimento.
+- Listagem paginada de agendamentos com dados de contato do cliente.
+- Rotas e APIs protegidas por papel (`ADMIN` / `CUSTOMER`).
+
+## Decisões técnicas
+
+- **Camada `services` como única ponte com o Prisma.** Nenhum componente ou
+  route handler importa `@/lib/prisma` diretamente; a regra é garantida por
+  ESLint (`no-restricted-imports`).
+- **Status derivado na leitura.** Visitas confirmadas cujo horário já passou
+  viram `DONE` automaticamente, sem depender de cron ou job de escrita.
+- **Barreira contra double booking no banco.** Um índice único parcial impede
+  dois agendamentos ativos para o mesmo horário mesmo sob concorrência.
+- **Status HTTP e erros de negócio tipados** nos services, com validação Zod
+  compartilhada entre frontend e backend.
+- **Testes de integração reais.** Os testes rodam contra um PostgreSQL de
+  verdade via Docker, sem mocks do Prisma.
+- **Segurança desde o início.** JWT em cookie `httpOnly`, hash de senha com
+  bcrypt, rate limit no banco, headers de segurança e proteção contra
+  enumeração de contas.
 
 ## Stack
 
 | Camada | Tecnologia |
-|---|---|
+| --- | --- |
 | Framework | Next.js 16 (App Router, Server Components, `proxy.ts`) |
 | Linguagem | TypeScript (strict) |
 | Banco | PostgreSQL + Prisma 7 (`@prisma/adapter-pg`) |
 | Estilo | Tailwind CSS 4 |
 | Validação | Zod (schemas compartilhados em `src/lib/schemas`) |
-| Auth | JWT em cookie httpOnly (`jose`) + `bcryptjs` |
+| Auth | JWT em cookie `httpOnly` (`jose`) + `bcryptjs` |
 | E-mail | Resend |
-| Testes | Jest + Postgres real (sem mocks do Prisma) |
+| Testes | Jest + PostgreSQL real (sem mocks do Prisma) |
 
 ## Estrutura
 
-```
+```text
 src/
   app/            rotas, páginas e route handlers
   components/     UI reutilizável
@@ -28,16 +130,13 @@ src/
   generated/      Prisma Client gerado (não versionado)
 prisma/           schema, migrations e seed
 tests/            testes de integração (services, rotas e proxy)
+docs/screenshots/ imagens usadas neste README
 ```
 
-Regra de arquitetura: **nada fora de `src/services` importa `@/lib/prisma`**.
-Server Components leem via service; Client Components mutam via API. A regra é
-verificada por ESLint (`no-restricted-imports`).
+## Como rodar localmente
 
-## Setup local
-
-Pré-requisitos: Node 20+, Docker (para o Postgres dos testes) e um Postgres
-para desenvolvimento.
+Pré-requisitos: Node 20+, Docker (para o PostgreSQL) e o PostgreSQL de
+desenvolvimento.
 
 ```bash
 npm install                 # roda `prisma generate` no postinstall
@@ -48,13 +147,14 @@ npm run dev
 ```
 
 O seed lê `ADMIN_EMAIL` e `ADMIN_PASSWORD` e **só grava a senha na criação** do
-usuário. Rodá-lo de novo mantém a senha atual e apenas garante `role = ADMIN`.
-Os horários de atendimento são criados pelo painel em `/admin/agenda`.
+usuário. Rodá-lo novamente mantém a senha atual e apenas garante
+`role = ADMIN`. Os horários de atendimento são criados pelo painel em
+`/admin/agenda`.
 
 ### Variáveis de ambiente
 
 | Variável | Obrigatória | Uso |
-|---|---|---|
+| --- | --- | --- |
 | `DATABASE_URL` | sim | conexão do Postgres (em produção, use a URL *pooled*) |
 | `DIRECT_URL` | em produção | conexão direta usada apenas por `migrate`/`seed` |
 | `ADMIN_EMAIL` | no seed | e-mail do admin criado por `npm run db:seed` |
@@ -71,7 +171,7 @@ conta existe), mas **não envia** o e-mail e registra um `console.error`.
 ## Scripts
 
 | Script | O que faz |
-|---|---|
+| --- | --- |
 | `npm run dev` | servidor de desenvolvimento |
 | `npm run build` / `npm start` | build e execução de produção |
 | `npm run lint` | ESLint (inclui a regra de acesso ao Prisma) |
@@ -83,7 +183,7 @@ conta existe), mas **não envia** o e-mail e registra um `console.error`.
 
 ## Testes
 
-Os testes de integração usam um Postgres real no Docker, não mocks do Prisma.
+Os testes de integração usam um PostgreSQL real no Docker, não mocks do Prisma.
 
 ```bash
 npm test
@@ -123,8 +223,8 @@ proxy de rotas.
 
 1. Crie o Postgres pelo Marketplace (Neon/Supabase) e use a **connection string
    pooled** em `DATABASE_URL`.
-2. Configure `JWT_SECRET`, `APP_URL`, `RESEND_API_KEY` e
-   `EMAIL_FROM`. Não configure `EXPOSE_RESET_TOKEN`.
+2. Configure `JWT_SECRET`, `APP_URL`, `RESEND_API_KEY` e `EMAIL_FROM`. Não
+   configure `EXPOSE_RESET_TOKEN`.
 3. O build roda `prisma generate` via `postinstall`. Aplique as migrations com
    `npx prisma migrate deploy` usando a URL **direta** (`DIRECT_URL`) e crie o
    admin com `npm run db:seed` — os dois comandos são manuais e **não** rodam no

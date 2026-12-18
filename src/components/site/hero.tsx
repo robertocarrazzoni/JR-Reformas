@@ -32,7 +32,7 @@ export function Hero({ bookingHref }: { bookingHref: string }) {
         aria-hidden="true"
       />
 
-      <div className="relative mx-auto grid w-full max-w-7xl items-center gap-14 px-5 pb-20 pt-16 sm:px-8 sm:pb-24 sm:pt-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pb-28 lg:pt-24">
+      <div className="relative mx-auto grid w-full max-w-7xl items-center gap-14 px-5 pb-20 pt-36 sm:px-8 sm:pb-24 sm:pt-40 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pb-28 lg:pt-44">
         <div className="animate-fade-up">
           <span className="inline-flex items-center gap-2 rounded-full border border-gold-400/30 bg-gold-400/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-gold-200">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
