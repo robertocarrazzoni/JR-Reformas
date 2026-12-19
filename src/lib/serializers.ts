@@ -1,5 +1,6 @@
 import type {
   AdminSlotDTO,
+  AppointmentBriefingDTO,
   AppointmentDTO,
   AppointmentStatusValue,
   SessionUserDTO,
@@ -34,6 +35,21 @@ interface SerializableAppointment {
     role?: string;
   };
   slot: SerializableSlot;
+  briefing?: SerializableBriefing | null;
+}
+
+interface SerializableBriefing {
+  id: string;
+  appointmentId: string;
+  summary: string;
+  likelyServices: string[];
+  attentionPoints: string[];
+  clientQuestions: string[];
+  visitChecklist: string[];
+  model: string;
+  promptVersion: string;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export function serializeSlot(slot: SerializableSlot): SlotDTO {
@@ -44,6 +60,24 @@ export function serializeSlot(slot: SerializableSlot): SlotDTO {
     isBlocked: slot.isBlocked,
     createdAt: slot.createdAt?.toISOString(),
     updatedAt: slot.updatedAt?.toISOString(),
+  };
+}
+
+export function serializeAppointmentBriefing(
+  briefing: SerializableBriefing,
+): AppointmentBriefingDTO {
+  return {
+    id: briefing.id,
+    appointmentId: briefing.appointmentId,
+    summary: briefing.summary,
+    likelyServices: briefing.likelyServices,
+    attentionPoints: briefing.attentionPoints,
+    clientQuestions: briefing.clientQuestions,
+    visitChecklist: briefing.visitChecklist,
+    model: briefing.model,
+    promptVersion: briefing.promptVersion,
+    createdAt: briefing.createdAt.toISOString(),
+    updatedAt: briefing.updatedAt.toISOString(),
   };
 }
 
@@ -71,6 +105,9 @@ export function serializeAppointment(
       role: appointment.customer.role,
     },
     slot: serializeSlot(appointment.slot),
+    briefing: appointment.briefing
+      ? serializeAppointmentBriefing(appointment.briefing)
+      : null,
   };
 }
 

@@ -92,6 +92,40 @@ describe("serializers", () => {
           createdAt: "2026-01-01T00:00:00.000Z",
           updatedAt: "2026-01-02T00:00:00.000Z",
         },
+        briefing: null,
+      });
+    });
+
+    it("serializes the briefing when present", () => {
+      const result = serializeAppointment({
+        ...appointmentRecord,
+        briefing: {
+          id: "briefing-1",
+          appointmentId: "appointment-1",
+          summary: "Reforma de cozinha",
+          likelyServices: ["Reformas residenciais"],
+          attentionPoints: ["Verificar ponto de água"],
+          clientQuestions: ["Qual a metragem?"],
+          visitChecklist: ["Trena"],
+          model: "gemini-test",
+          promptVersion: "v1",
+          createdAt: new Date("2026-01-05T12:00:00.000Z"),
+          updatedAt: new Date("2026-01-05T13:00:00.000Z"),
+        },
+      });
+
+      expect(result.briefing).toEqual({
+        id: "briefing-1",
+        appointmentId: "appointment-1",
+        summary: "Reforma de cozinha",
+        likelyServices: ["Reformas residenciais"],
+        attentionPoints: ["Verificar ponto de água"],
+        clientQuestions: ["Qual a metragem?"],
+        visitChecklist: ["Trena"],
+        model: "gemini-test",
+        promptVersion: "v1",
+        createdAt: "2026-01-05T12:00:00.000Z",
+        updatedAt: "2026-01-05T13:00:00.000Z",
       });
     });
 

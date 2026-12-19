@@ -87,6 +87,9 @@ A aplicação cobre o fluxo completo:
   livres e cancelamentos.
 - Criação, bloqueio e exclusão de horários de atendimento.
 - Listagem paginada de agendamentos com dados de contato do cliente.
+- Briefing da obra gerado por IA (Gemini) sob demanda no card do agendamento:
+  resumo, serviços prováveis, pontos de atenção, perguntas ao cliente e
+  checklist da visita.
 - Rotas e APIs protegidas por papel (`ADMIN` / `CUSTOMER`).
 
 ## Decisões técnicas
@@ -117,6 +120,7 @@ A aplicação cobre o fluxo completo:
 | Validação | Zod (schemas compartilhados em `src/lib/schemas`) |
 | Auth | JWT em cookie `httpOnly` (`jose`) + `bcryptjs` |
 | E-mail | Resend |
+| IA | Gemini API (`@google/genai`), briefing da obra sob demanda |
 | Testes | Jest + PostgreSQL real (sem mocks do Prisma) |
 
 ## Estrutura
@@ -164,6 +168,8 @@ usuário. Rodá-lo novamente mantém a senha atual e apenas garante
 | `RESEND_API_KEY` | em produção | envio do e-mail de recuperação |
 | `EMAIL_FROM` | não | remetente verificado no Resend |
 | `EXPOSE_RESET_TOKEN` | **nunca em produção** | devolve o token de reset na resposta (só para testes locais) |
+| `GEMINI_API_KEY` | para o briefing por IA | chave da Gemini API; sem ela o briefing do painel responde 503 |
+| `GEMINI_MODEL` | não | modelo Flash do Gemini (padrão `gemini-2.5-flash`) |
 
 Sem `RESEND_API_KEY` a recuperação de senha responde 200 (para não revelar se a
 conta existe), mas **não envia** o e-mail e registra um `console.error`.
@@ -205,8 +211,9 @@ O `pretest` faz tudo automaticamente:
 4. aplica as migrations nesse database.
 
 Os specs rodam em série (`maxWorkers: 1`) e truncam as tabelas antes de cada
-caso. São mockados apenas `next/headers` (cookie store), `@/lib/mail` e
-`@/lib/background` (para o `after()` rodar dentro do teste).
+caso. São mockados apenas `next/headers` (cookie store), `@/lib/mail`,
+`@/lib/background` (para o `after()` rodar dentro do teste) e `@/lib/ai/gemini`
+(nenhuma chamada real à API do Gemini nos testes).
 
 Cobertura funcional: cadastro/login/logout, perfil e senha, recuperação de senha
 (token de uso único e revogação de sessão), rate limit, slots, agendamentos
@@ -226,6 +233,28 @@ proxy de rotas.
   `Referrer-Policy`, `Permissions-Policy`) em `next.config.ts`.
 - Recuperação de senha responde de forma neutra para não permitir enumeração de
   e-mails. O envio usa `after()` para não vazar tempo de resposta.
+- O briefing por IA envia **somente a descrição da obra** ao Gemini: nome,
+  e-mail, telefone, endereço e observações nunca saem do servidor. A rota é
+  restrita a `ADMIN`, idempotente sem `force` (evita gastar cota à toa) e tem
+  rate limit próprio por admin (10 gerações a cada 15 minutos).
+
+## Briefing por IA (Gemini)
+
+No painel `/admin/agendamentos`, cada card tem a seção **Briefing da IA**. O
+administrador clica em «Gerar briefing com IA» e recebe, a partir da descrição
+da obra, um resumo estruturado com serviços prováveis, pontos de atenção,
+perguntas para o cliente e checklist da visita técnica.
+
+- O resultado é validado com Zod, gravado em `AppointmentBriefing` e incluído
+  apenas na listagem do admin (o cliente não recebe esse campo).
+- Sem `force`, um briefing já existente é devolvido sem chamar a API.
+- `GEMINI_MODEL` permite trocar o modelo sem alterar código; confirme o nome
+  vigente e os limites do plano gratuito em ai.google.dev/gemini-api/docs.
+- No **plano gratuito** o Google pode usar os dados enviados para melhorar
+  produtos — por isso a API recebe apenas a descrição da obra, nunca dados
+  pessoais do cliente. Cota gratuita é por projeto (RPM e RPD, reset à meia-noite
+  do Pacífico); erros de cota viram `429` e falhas do provedor viram `502`/`504`.
+- Sem `GEMINI_API_KEY`, o botão responde `503` com mensagem amigável.
 
 ## Deploy na Vercel
 
@@ -258,6 +287,9 @@ Limitações conhecidas:
 - O envio de e-mails usa o Resend em modo de teste (`onboarding@resend.dev`) por
   enquanto não há um domínio próprio verificado — ver a limitação descrita em
   [Variáveis de ambiente](#variáveis-de-ambiente).
+- O briefing por IA depende do plano gratuito do Gemini: a cota (RPM/RPD) é por
+  projeto e, ao esgotar, o botão responde `429` até a janela reabrir. Se o
+  catálogo mudar, ajuste o modelo em `GEMINI_MODEL` sem alterar código.
 
 ## Identidade visual
 
