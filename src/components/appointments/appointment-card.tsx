@@ -11,6 +11,7 @@ import {
   UserRound,
   XCircle,
 } from "lucide-react";
+import { AppointmentBriefing } from "@/components/appointments/appointment-briefing";
 import { AppointmentStatusBadge } from "@/components/appointments/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -34,12 +35,14 @@ interface AppointmentCardProps {
   appointment: AppointmentDTO;
   role: string;
   onCancelled?: () => void;
+  onUpdated?: () => void;
 }
 
 export function AppointmentCard({
   appointment,
   role,
   onCancelled,
+  onUpdated,
 }: AppointmentCardProps) {
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
@@ -172,6 +175,14 @@ export function AppointmentCard({
           </div>
         ) : null}
       </div>
+
+      {isAdmin ? (
+        <AppointmentBriefing
+          appointmentId={appointment.id}
+          briefing={appointment.briefing}
+          onUpdated={onUpdated}
+        />
+      ) : null}
 
       <Modal
         open={open}

@@ -105,7 +105,11 @@ export async function getAppointmentsService(
 
   const appointments = await prisma.appointment.findMany({
     where: actorWhere(actor),
-    include: appointmentInclude,
+    include: {
+      ...appointmentInclude,
+      // O briefing é uma ferramenta do admin; o cliente não recebe esse campo.
+      briefing: actor.role === "ADMIN",
+    },
     orderBy: { createdAt: "desc" },
     take: options.take,
     skip: options.skip,
