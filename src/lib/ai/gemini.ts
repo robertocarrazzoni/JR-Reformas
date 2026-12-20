@@ -11,7 +11,7 @@ import {
  * catálogo do Gemini muda com frequência: ajuste em `GEMINI_MODEL` sem deploy
  * de código. Confirme o nome vigente em ai.google.dev/gemini-api/docs/models.
  */
-const DEFAULT_MODEL = "gemini-2.5-flash";
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const REQUEST_TIMEOUT_MS = 15_000;
 
 let client: GoogleGenAI | null = null;

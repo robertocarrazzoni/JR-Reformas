@@ -118,7 +118,7 @@ describe("generateVisitBriefing (Gemini)", () => {
 
     const call = lastCall();
 
-    expect(call.model).toBe("gemini-2.5-flash");
+    expect(call.model).toBe("gemini-3.5-flash-lite");
     expect(call.contents).toContain("Trocar a bancada");
     expect(call.config.responseMimeType).toBe("application/json");
     expect(call.config.responseSchema?.required).toEqual([

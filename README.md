@@ -169,7 +169,7 @@ usuário. Rodá-lo novamente mantém a senha atual e apenas garante
 | `EMAIL_FROM` | não | remetente verificado no Resend |
 | `EXPOSE_RESET_TOKEN` | **nunca em produção** | devolve o token de reset na resposta (só para testes locais) |
 | `GEMINI_API_KEY` | para o briefing por IA | chave da Gemini API; sem ela o briefing do painel responde 503 |
-| `GEMINI_MODEL` | não | modelo Flash do Gemini (padrão `gemini-2.5-flash`) |
+| `GEMINI_MODEL` | não | modelo Flash do Gemini (padrão `gemini-3.5-flash-lite`) |
 
 Sem `RESEND_API_KEY` a recuperação de senha responde 200 (para não revelar se a
 conta existe), mas **não envia** o e-mail e registra um `console.error`.
